@@ -1,0 +1,74 @@
+name: Traffic Pulse Secure CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  quality-and-test:
+    name: Lint, Audit, Test & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Dependency vulnerability check
+        run: npm audit --audit-level=high || true
+
+      - name: Static code lint (ESLint)
+        run: npm run lint
+
+      - name: Run unit & API integration tests
+        run: npm test
+
+      - name: Build production bundle
+        run: npm run build
+
+  container-build-and-scan:
+    name: Docker Build, Trivy CVE Scan & Smoke Test
+    needs: quality-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t traffic-pulse:${{ github.sha }} .
+
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: traffic-pulse:${{ github.sha }}
+          format: sarif
+          output: trivy-results.sarif
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+
+      - name: Upload Trivy scan results to GitHub Security
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: trivy-results.sarif
+
+      - name: Container smoke test (/api/health & /metrics)
+        run: |
+          docker run -d --name tp-smoke -p 3000:3000 traffic-pulse:${{ github.sha }}
+          sleep 3
+          curl -fsS http://127.0.0.1:3000/api/health
+          curl -fsS http://127.0.0.1:3000/metrics | grep -q traffic_pulse_score
+          docker rm -f tp-smoke

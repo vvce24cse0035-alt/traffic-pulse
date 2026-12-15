@@ -1,0 +1,54 @@
+{
+  "id": null,
+  "uid": "traffic-pulse-ops",
+  "title": "Traffic Pulse — Live Urban Telemetry & SRE Metrics",
+  "tags": ["traffic-pulse", "devops", "sre"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "gauge",
+      "title": "City Pulse Score (0-100)",
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 6 },
+      "targets": [{ "expr": "traffic_pulse_score", "refId": "A" }]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Active Incidents",
+      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 6 },
+      "targets": [{ "expr": "traffic_pulse_active_incidents", "refId": "A" }]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Avg Arterial Speed (km/h)",
+      "gridPos": { "x": 12, "y": 0, "w": 6, "h": 6 },
+      "targets": [{ "expr": "traffic_pulse_avg_speed_kmh", "refId": "A" }]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "HTTP Requests Served",
+      "gridPos": { "x": 18, "y": 0, "w": 6, "h": 6 },
+      "targets": [{ "expr": "traffic_pulse_http_requests_total", "refId": "A" }]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Corridor Speeds (km/h)",
+      "gridPos": { "x": 0, "y": 6, "w": 12, "h": 8 },
+      "targets": [{ "expr": "traffic_pulse_corridor_speed_kmh", "legendFormat": "{{corridor}}", "refId": "A" }]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Idle CO2 Emissions (kg/hr)",
+      "gridPos": { "x": 12, "y": 6, "w": 12, "h": 8 },
+      "targets": [{ "expr": "traffic_pulse_idle_co2_kg_per_hour", "refId": "A" }]
+    }
+  ]
+}

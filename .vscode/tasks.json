@@ -1,0 +1,28 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Traffic Pulse: Build & Start (Port 3010)",
+      "type": "shell",
+      "command": "npm run build; $env:PORT='3010'; npm start",
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Traffic Pulse: Run Tests",
+      "type": "shell",
+      "command": "npm test",
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
+      "label": "Traffic Pulse: Docker Compose Up",
+      "type": "shell",
+      "command": "docker compose up -d --build",
+      "problemMatcher": []
+    }
+  ]
+}

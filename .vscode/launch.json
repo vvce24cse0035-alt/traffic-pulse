@@ -1,0 +1,16 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "Launch Traffic Pulse Server (Port 3010)",
+      "skipFiles": ["<node_internals>/**"],
+      "program": "${workspaceFolder}/server/index.js",
+      "env": {
+        "PORT": "3010"
+      },
+      "console": "integratedTerminal"
+    }
+  ]
+}
