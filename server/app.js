@@ -1,6 +1,8 @@
 import http from 'node:http';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import QRCode from 'qrcode';
 import { createAuthStore } from './authStore.js';
 import {
   HOURLY_TREND_BASELINE,
@@ -50,6 +52,27 @@ function sendJson(res, statusCode, payload, extraHeaders = {}) {
 
 function buildSessionCookie(token, maxAgeSec = 86400) {
   return `tp_session=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSec}`;
+}
+
+function getLanIpv4Addresses() {
+  const interfaces = os.networkInterfaces();
+  const addresses = [];
+  for (const [name, list] of Object.entries(interfaces)) {
+    if (/vethernet|wsl|docker|hyper-v|vmware|virtualbox|loopback/i.test(name)) {
+      continue;
+    }
+    for (const iface of list || []) {
+      if (iface.family === 'IPv4' && !iface.internal && !iface.address.startsWith('169.254.')) {
+        addresses.push({ interface: name, address: iface.address });
+      }
+    }
+  }
+  addresses.sort((a, b) => {
+    const aWifi = /wi-fi|wlan|wireless/i.test(a.interface) ? 0 : 1;
+    const bWifi = /wi-fi|wlan|wireless/i.test(b.interface) ? 0 : 1;
+    return aWifi - bWifi;
+  });
+  return addresses;
 }
 
 function readJsonBody(req) {
@@ -130,6 +153,26 @@ export function createTrafficPulseServer({ distDir, authStorageFile, enableSimul
           activeIncidents: telemetry.activeIncidentsCount,
           registeredUsers: auth.getUserCount(),
           timestamp: new Date().toISOString(),
+        });
+      }
+
+      if (req.method === 'GET' && pathname === '/api/network-info') {
+        const lanIps = getLanIpv4Addresses();
+        const hostHeader = String(req.headers.host || 'localhost:3010');
+        const port = hostHeader.includes(':') ? hostHeader.split(':')[1] : String(process.env.PORT || 3010);
+        const preferredIp = lanIps[0]?.address || '127.0.0.1';
+        const defaultUrl = `http://${preferredIp}:${port}`;
+        const requestedUrl = url.searchParams.get('url') || defaultUrl;
+        const qrDataUrl = await QRCode.toDataURL(requestedUrl, {
+          width: 320,
+          margin: 2,
+          color: { dark: '#070b10', light: '#ffffff' },
+        });
+        return sendJson(res, 200, {
+          lanIps,
+          defaultUrl,
+          qrTargetUrl: requestedUrl,
+          qrDataUrl,
         });
       }
 

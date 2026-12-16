@@ -47,6 +47,14 @@ describe('Traffic Pulse HTTP API, Auth & Observability Endpoints', () => {
     expect(text).toContain('traffic_pulse_active_incidents');
   });
 
+  it('generates a scannable QR data URL at /api/network-info', async () => {
+    const res = await fetch(`${baseUrl}/api/network-info?url=http://172.20.10.2:3010`);
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.qrTargetUrl).toBe('http://172.20.10.2:3010');
+    expect(data.qrDataUrl.startsWith('data:image/png;base64,')).toBe(true);
+  });
+
   it('enforces User registration with contact info, role-based redirects, and Admin-only RBAC', async () => {
     // Unauthenticated post is rejected
     const unauthPost = await fetch(`${baseUrl}/api/incidents`, {

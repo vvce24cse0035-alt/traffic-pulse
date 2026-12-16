@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Activity, KeyRound, Lock, Mail, Phone, Shield, User, UserPlus } from 'lucide-react';
+import { Activity, KeyRound, Lock, Mail, Phone, User, UserPlus } from 'lucide-react';
 
 export default function AuthPortal({ onAuthenticated, subtitle = 'Sign in or register to access Mysuru Traffic Pulse' }) {
   const [mode, setMode] = useState('login');
@@ -143,7 +143,7 @@ export default function AuthPortal({ onAuthenticated, subtitle = 'Sign in or reg
                     className="input"
                     type="text"
                     required
-                    placeholder="user@example.com / 9876543210 / admin"
+                    placeholder="Enter email, phone number, or ID"
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
                   />
@@ -167,29 +167,6 @@ export default function AuthPortal({ onAuthenticated, subtitle = 'Sign in or reg
                 <Lock size={14} />
                 {loading ? 'Signing In...' : 'Sign In'}
               </button>
-
-              <div
-                style={{
-                  marginTop: '4px',
-                  padding: '10px 12px',
-                  borderRadius: '10px',
-                  background: 'rgba(14, 21, 32, 0.72)',
-                  border: '1px solid rgba(45, 212, 191, 0.25)',
-                  fontSize: '0.76rem',
-                  color: 'var(--text-secondary)',
-                  lineHeight: 1.5,
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#5eead4', fontWeight: 600, marginBottom: 3 }}>
-                  <Shield size={13} /> Admin Access Credentials
-                </div>
-                <div>
-                  ID: <code>admin</code> or <code>admin@mysuru.gov.in</code> &nbsp;|&nbsp; Password: <code>Admin@123</code>
-                </div>
-                <div style={{ marginTop: 3, color: '#94a3b8' }}>
-                  Commuters: use the <strong>User Register</strong> tab with your contact details first.
-                </div>
-              </div>
             </form>
           ) : (
             <form onSubmit={handleRegister} style={{ display: 'flex', flexDirection: 'column', gap: '11px' }}>

@@ -11,6 +11,7 @@ import {
   Leaf,
   LogOut,
   MapPin,
+  QrCode,
   RotateCcw,
   Shield,
   ShieldCheck,
@@ -23,9 +24,11 @@ import IncidentPanel from '../components/IncidentPanel.jsx';
 import RouteAndTrendPanel from '../components/RouteAndTrendPanel.jsx';
 import DevOpsPipelineView from '../components/DevOpsPipelineView.jsx';
 import EmergencyCorridorPanel from '../components/EmergencyCorridorPanel.jsx';
+import QrShareModal from '../components/QrShareModal.jsx';
 
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState('command');
+  const [qrOpen, setQrOpen] = useState(false);
   const {
     authUser,
     authLoading,
@@ -151,6 +154,9 @@ export default function AdminPage() {
             </button>
             <button type="button" className="btn btn-primary" onClick={handleRebalanceSignals}>
               <Cpu size={15} /> AI Signal Rebalance
+            </button>
+            <button type="button" className="btn btn-sm" onClick={() => setQrOpen(true)}>
+              <QrCode size={13} color="#2dd4bf" /> QR Code
             </button>
             <span className="badge badge-medium">
               <Shield size={12} /> {authUser.name}
@@ -405,6 +411,7 @@ export default function AdminPage() {
           <DevOpsPipelineView state={state} apiConnected={apiConnected} />
         )}
       </main>
+      <QrShareModal open={qrOpen} onClose={() => setQrOpen(false)} />
     </div>
   );
 }

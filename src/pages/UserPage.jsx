@@ -1,10 +1,12 @@
-import React, { useEffect } from 'react';
-import { Activity, LogOut, ShieldCheck, User } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Activity, LogOut, QrCode, ShieldCheck, User } from 'lucide-react';
 import { useTrafficPulse } from '../hooks/useTrafficPulse.js';
 import AuthPortal from '../components/AuthPortal.jsx';
 import CommuterPortal from '../components/CommuterPortal.jsx';
+import QrShareModal from '../components/QrShareModal.jsx';
 
 export default function UserPage() {
+  const [qrOpen, setQrOpen] = useState(false);
   const {
     authUser,
     authLoading,
@@ -70,6 +72,9 @@ export default function UserPage() {
           </div>
 
           <div className="topbar-actions">
+            <button type="button" className="btn btn-sm" onClick={() => setQrOpen(true)}>
+              <QrCode size={13} color="#2dd4bf" /> QR Code
+            </button>
             <span className="badge badge-resolved">
               <User size={12} /> {authUser.name} ({authUser.phone})
             </span>
@@ -117,6 +122,7 @@ export default function UserPage() {
           onConfirmIncident={handleConfirmIncident}
         />
       </main>
+      <QrShareModal open={qrOpen} onClose={() => setQrOpen(false)} />
     </div>
   );
 }
