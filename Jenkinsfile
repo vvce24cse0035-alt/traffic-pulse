@@ -104,7 +104,7 @@ pipeline {
             fi
             sleep 2
           done
-          if [ "$HEALTH_OK" -ne 1 ]; then
+          if [ "\$HEALTH_OK" -ne 1 ]; then
             echo "Staging container health check failed!"
             exit 1
           fi

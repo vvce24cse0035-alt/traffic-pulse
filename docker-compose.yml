@@ -1,3 +1,5 @@
+name: traffic-pulse
+
 services:
   traffic-pulse:
     build:
