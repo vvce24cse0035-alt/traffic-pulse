@@ -11,7 +11,7 @@ COPY src ./src
 COPY server ./server
 COPY tests ./tests
 
-RUN npm run lint && npm test && npm run build
+RUN npm run lint && npm test && npm run build && npm prune --omit=dev
 
 # Stage 2: Minimal Hardened Production Runtime
 FROM node:22-alpine AS runtime
@@ -24,6 +24,7 @@ ENV APP_VERSION=1.0.0
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 
 COPY package*.json ./
+COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/shared ./shared
 COPY --from=builder /app/server ./server
